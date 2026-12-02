@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V8
+name: Build Snake Arena V10
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip -o Ran_San_Moi_Xcode_v8.zip -d SnakeSource
+        run: unzip -o Ran_San_Moi_Xcode_v10.zip -d SnakeSource
 
       - name: Test engine
         run: cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test && /tmp/snake-test
@@ -22,12 +22,18 @@ jobs:
       - name: Test V8 mechanics
         run: cc -std=c11 -O2 SnakeSource/test_v8.c -lm -o /tmp/snake-v8-test && /tmp/snake-v8-test
 
+      - name: Test V9 mechanics
+        run: cc -std=c11 -O2 SnakeSource/test_v9.c -lm -o /tmp/snake-v9-test && /tmp/snake-v9-test
+
+      - name: Test V10 mechanics
+        run: cc -std=c11 -O2 SnakeSource/test_v10.c -lm -o /tmp/snake-v10-test && /tmp/snake-v10-test
+
       - name: Build IPA
         run: bash SnakeSource/build_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V8-IPA
+          name: Snake-Arena-V10-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
