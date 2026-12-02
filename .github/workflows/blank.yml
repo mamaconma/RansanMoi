@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V10
+name: Build Snake Arena V10 FIX
 
 on:
   workflow_dispatch:
@@ -15,6 +15,19 @@ jobs:
 
       - name: Extract project
         run: unzip -o Ran_San_Moi_Xcode_v10.zip -d SnakeSource
+
+      - name: Fix daylight conflict
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          for p in Path("SnakeSource").rglob("*"):
+              if p.suffix in (".h", ".c", ".m", ".mm"):
+                  s = p.read_text(encoding="utf-8")
+                  s = re.sub(r"\bdaylight\b", "snake_daylight", s)
+                  p.write_text(s, encoding="utf-8")
+          PY
 
       - name: Test engine
         run: cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test && /tmp/snake-test
@@ -34,6 +47,6 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V10-IPA
+          name: Snake-Arena-V10-FIX-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
