@@ -1,30 +1,27 @@
 
-name: Build Snake IPA V5
-
+name: Build Snake Arena V6.1 Audio
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
 jobs:
   build:
     runs-on: macos-15-intel
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Extract source
-        run: unzip -o Ran_San_Moi_Xcode_v5.zip -d SnakeSource
-
+      - name: Extract project
+        run: unzip -o Ran_San_Moi_Xcode_v6_1.zip -d SnakeSource
+      - name: Install FFmpeg
+        run: command -v ffmpeg || brew install ffmpeg
+      - name: Install CC0 sound effects
+        run: python3 SnakeSource/fetch_sfx.py
       - name: Test engine
-        run: cc -std=c11 -O2 SnakeSource/test_engine.c -o /tmp/snake-test && /tmp/snake-test
-
+        run: cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test && /tmp/snake-test
       - name: Build IPA
         run: bash SnakeSource/build_ipa.sh
-
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Ran-San-Moi-V5-IPA
+          name: Ran-San-Moi-V6-1-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
