@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V16
+name: Build Snake Arena V18
 
 on:
   workflow_dispatch:
@@ -16,25 +16,22 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o Ran_San_Moi_Xcode_v16.zip -d SnakeSource
+          unzip -o Ran_San_Moi_Xcode_v18.zip -d SnakeSource
 
       - name: Test engine
         run: |
           cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test
           /tmp/snake-test
 
-      - name: Test V8 to V15
+      - name: Test V17
         run: |
-          for version in 8 9 10 11 12 13 14 15; do
-            echo "Testing V${version}"
-            cc -std=c11 -O2 "SnakeSource/test_v${version}.c" -lm -o /tmp/snake-test
-            /tmp/snake-test
-          done
+          cc -std=c11 -O2 SnakeSource/test_v17.c -lm -lz -o /tmp/snake-v17
+          /tmp/snake-v17
 
-      - name: Test V16
+      - name: Test V18 Atlas
         run: |
-          cc -std=c11 -O2 SnakeSource/test_v16.c -lm -lz -o /tmp/snake-v16-test
-          /tmp/snake-v16-test
+          cc -std=c11 -O2 SnakeSource/test_v18.c -lm -lz -o /tmp/snake-v18
+          /tmp/snake-v18
 
       - name: Build IPA
         run: |
@@ -43,6 +40,6 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V16-IPA
+          name: Snake-Arena-V18-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
