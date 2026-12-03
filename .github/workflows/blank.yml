@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V12
+name: Build Snake Arena V15
 
 on:
   workflow_dispatch:
@@ -13,26 +13,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Join project files
+        run: |
+          cat Snake_V15_part01.bin Snake_V15_part02.bin > Ran_San_Moi_Xcode_v15.zip
+
       - name: Extract project
-        run: unzip -o Ran_San_Moi_Xcode_v12.zip -d SnakeSource
+        run: unzip -o Ran_San_Moi_Xcode_v15.zip -d SnakeSource
 
-      - name: Test engine
-        run: cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test && /tmp/snake-test
-
-      - name: Test V8
-        run: cc -std=c11 -O2 SnakeSource/test_v8.c -lm -o /tmp/snake-v8-test && /tmp/snake-v8-test
-
-      - name: Test V9
-        run: cc -std=c11 -O2 SnakeSource/test_v9.c -lm -o /tmp/snake-v9-test && /tmp/snake-v9-test
-
-      - name: Test V10
-        run: cc -std=c11 -O2 SnakeSource/test_v10.c -lm -o /tmp/snake-v10-test && /tmp/snake-v10-test
-
-      - name: Test V11
-        run: cc -std=c11 -O2 SnakeSource/test_v11.c -lm -o /tmp/snake-v11-test && /tmp/snake-v11-test
-
-      - name: Test V12
-        run: cc -std=c11 -O2 SnakeSource/test_v12.c -lm -o /tmp/snake-v12-test && /tmp/snake-v12-test
+      - name: Test all engines
+        run: |
+          for file in SnakeSource/test_engine.c SnakeSource/test_v{8,9,10,11,12,13,14,15}.c; do
+            echo "Testing $file"
+            cc -std=c11 -O2 "$file" -lm -o /tmp/snake-test
+            /tmp/snake-test
+          done
 
       - name: Build IPA
         run: bash SnakeSource/build_ipa.sh
@@ -40,6 +34,6 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V12-IPA
+          name: Snake-Arena-V15-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
