@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V15
+name: Build Snake Arena V16
 
 on:
   workflow_dispatch:
@@ -11,29 +11,38 @@ jobs:
     runs-on: macos-15-intel
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Join project files
-        run: |
-          cat Snake_V15_part01.bin Snake_V15_part02.bin > Ran_San_Moi_Xcode_v15.zip
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip -o Ran_San_Moi_Xcode_v15.zip -d SnakeSource
-
-      - name: Test all engines
         run: |
-          for file in SnakeSource/test_engine.c SnakeSource/test_v{8,9,10,11,12,13,14,15}.c; do
-            echo "Testing $file"
-            cc -std=c11 -O2 "$file" -lm -o /tmp/snake-test
+          unzip -o Ran_San_Moi_Xcode_v16.zip -d SnakeSource
+
+      - name: Test engine
+        run: |
+          cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test
+          /tmp/snake-test
+
+      - name: Test V8 to V15
+        run: |
+          for version in 8 9 10 11 12 13 14 15; do
+            echo "Testing V${version}"
+            cc -std=c11 -O2 "SnakeSource/test_v${version}.c" -lm -o /tmp/snake-test
             /tmp/snake-test
           done
 
+      - name: Test V16
+        run: |
+          cc -std=c11 -O2 SnakeSource/test_v16.c -lm -lz -o /tmp/snake-v16-test
+          /tmp/snake-v16-test
+
       - name: Build IPA
-        run: bash SnakeSource/build_ipa.sh
+        run: |
+          bash SnakeSource/build_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V15-IPA
+          name: Snake-Arena-V16-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
