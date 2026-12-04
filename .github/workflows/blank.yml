@@ -1,3 +1,4 @@
+
 name: Build Snake Arena V19
 
 on:
@@ -10,34 +11,36 @@ jobs:
     runs-on: macos-15-intel
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip -o Ran_San_Moi_Xcode_v19.zip -d SnakeSource
+        run: |
+          unzip -o Ran_San_Moi_Xcode_v19.zip -d SnakeSource
 
       - name: Test engine
         run: |
           cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test
           /tmp/snake-test
 
-      - name: Test expedition rules
+      - name: Test V17
         run: |
           cc -std=c11 -O2 SnakeSource/test_v17.c -lm -lz -o /tmp/snake-v17
           /tmp/snake-v17
 
-      - name: Test atlas persistence
+      - name: Test V18 Atlas
         run: |
           cc -std=c11 -O2 SnakeSource/test_v18.c -lm -lz -o /tmp/snake-v18
           /tmp/snake-v18
 
-      - name: Test V19 crafting, traps and movement
+      - name: Test V19 Crafting Traps Movement
         run: |
           cc -std=c11 -O2 SnakeSource/test_v19.c -lm -lz -o /tmp/snake-v19
           /tmp/snake-v19
 
       - name: Build IPA
-        run: bash SnakeSource/build_ipa.sh
+        run: |
+          bash SnakeSource/build_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
