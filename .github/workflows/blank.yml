@@ -1,5 +1,5 @@
 
-name: Build Snake Arena V19(1)
+name: Build Snake Arena V19
 
 on:
   workflow_dispatch:
