@@ -1,5 +1,4 @@
-
-name: Build Snake Arena V18
+name: Build Snake Arena V19
 
 on:
   workflow_dispatch:
@@ -11,35 +10,38 @@ jobs:
     runs-on: macos-15-intel
 
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Extract project
-        run: |
-          unzip -o Ran_San_Moi_Xcode_v18.zip -d SnakeSource
+        run: unzip -o Ran_San_Moi_Xcode_v19.zip -d SnakeSource
 
       - name: Test engine
         run: |
           cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test
           /tmp/snake-test
 
-      - name: Test V17
+      - name: Test expedition rules
         run: |
           cc -std=c11 -O2 SnakeSource/test_v17.c -lm -lz -o /tmp/snake-v17
           /tmp/snake-v17
 
-      - name: Test V18 Atlas
+      - name: Test atlas persistence
         run: |
           cc -std=c11 -O2 SnakeSource/test_v18.c -lm -lz -o /tmp/snake-v18
           /tmp/snake-v18
 
-      - name: Build IPA
+      - name: Test V19 crafting, traps and movement
         run: |
-          bash SnakeSource/build_ipa.sh
+          cc -std=c11 -O2 SnakeSource/test_v19.c -lm -lz -o /tmp/snake-v19
+          /tmp/snake-v19
+
+      - name: Build IPA
+        run: bash SnakeSource/build_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V18-IPA
+          name: Snake-Arena-V19-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
