@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'Ran_San_Moi_MultiPlatform_v22*.zip'
+      - '.github/workflows/build-v22.yml'
+      - 'scripts/fix-ios-v22.py'
   workflow_dispatch:
     inputs:
       platform:
@@ -47,6 +49,9 @@ jobs:
           test -f SnakeSource/build_ipa.sh
           test -f SnakeSource/Snake.xcodeproj/project.pbxproj
           test -f SnakeSource/rust/catalog.rs
+      - name: Fix iOS bookmark API compatibility
+        working-directory: SnakeSource
+        run: python3 ../scripts/fix-ios-v22.py
       - name: Kiem thu va tao IPA chua ky
         working-directory: SnakeSource
         run: |
