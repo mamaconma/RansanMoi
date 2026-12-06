@@ -1,50 +1,34 @@
-
-name: Build Snake Arena V19
+name: Build Ran San Moi V20 IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
   build:
-    runs-on: macos-15-intel
-
+    runs-on: macos-15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          unzip -o Ran_San_Moi_Xcode_v19.zip -d SnakeSource
+      - name: Prepare source
+        run: unzip -q Ran_San_Moi_Xcode_v20_Rust.zip -d SnakeSource
 
-      - name: Test engine
+      - name: Test game and catalog
+        working-directory: SnakeSource
         run: |
-          cc -std=c11 -O2 SnakeSource/test_engine.c -lm -o /tmp/snake-test
-          /tmp/snake-test
-
-      - name: Test V17
-        run: |
-          cc -std=c11 -O2 SnakeSource/test_v17.c -lm -lz -o /tmp/snake-v17
-          /tmp/snake-v17
-
-      - name: Test V18 Atlas
-        run: |
-          cc -std=c11 -O2 SnakeSource/test_v18.c -lm -lz -o /tmp/snake-v18
-          /tmp/snake-v18
-
-      - name: Test V19 Crafting Traps Movement
-        run: |
-          cc -std=c11 -O2 SnakeSource/test_v19.c -lm -lz -o /tmp/snake-v19
-          /tmp/snake-v19
+          for version in engine v17 v18 v19 v20; do
+            cc -std=c11 -O2 "test_${version}.c" -lm -lz -o "/tmp/snake-${version}"
+            "/tmp/snake-${version}"
+          done
+          rustup target add aarch64-apple-ios
+          rustc --edition=2021 --test rust/catalog.rs -o /tmp/snake-rust
+          /tmp/snake-rust
 
       - name: Build IPA
-        run: |
-          bash SnakeSource/build_ipa.sh
+        working-directory: SnakeSource
+        run: bash build_ipa.sh
 
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: Snake-Arena-V19-IPA
+          name: Ran-San-Moi-V20-IPA
           path: SnakeSource/build/Snake-unsigned.ipa
           if-no-files-found: error
