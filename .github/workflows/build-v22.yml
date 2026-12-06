@@ -1,18 +1,22 @@
 name: V22 - Build iOS Android Windows
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'Ran_San_Moi_MultiPlatform_v22*.zip'
   workflow_dispatch:
     inputs:
       platform:
         description: Chon he dieu hanh
         type: choice
         required: true
-        default: android
-        options: [android, ios, windows, all]
+        default: ios
+        options: [ios, android, windows, all]
 permissions:
   contents: read
 jobs:
   ios:
-    if: ${{ inputs.platform == 'ios' || inputs.platform == 'all' }}
+    if: ${{ github.event_name == 'push' || inputs.platform == 'ios' || inputs.platform == 'all' }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +28,14 @@ jobs:
         run: |
           src="Ran_San_Moi_MultiPlatform_v22.zip"
           if [ ! -f "$src" ]; then
-            src="Ran_San_Moi_MultiPlatform_v22(1).zip"
+            shopt -s nullglob
+            matches=(Ran_San_Moi_MultiPlatform_v22\(*\).zip)
+            if [ "${#matches[@]}" -eq 1 ]; then
+              src="${matches[0]}"
+            elif [ "${#matches[@]}" -gt 1 ]; then
+              echo "::error::Co nhieu ZIP V22. Giu mot file hoac doi ten ban can build thanh Ran_San_Moi_MultiPlatform_v22.zip"
+              exit 1
+            fi
           fi
           if [ ! -f "$src" ]; then
             echo "::error::Thieu ma nguon V22. Upload Ran_San_Moi_MultiPlatform_v22.zip vao thu muc goc nhanh main, sau do Run workflow moi."
@@ -33,8 +44,13 @@ jobs:
           fi
           unzip -tq "$src"
           unzip -q "$src" -d SnakeSource
-      - working-directory: SnakeSource
+          test -f SnakeSource/build_ipa.sh
+          test -f SnakeSource/Snake.xcodeproj/project.pbxproj
+          test -f SnakeSource/rust/catalog.rs
+      - name: Kiem thu va tao IPA chua ky
+        working-directory: SnakeSource
         run: |
+          set -euo pipefail
           for version in engine v17 v18 v19 v20 v21; do
             cc -std=c11 -O2 "test_${version}.c" -lm -lz -o "/tmp/snake-${version}"
             "/tmp/snake-${version}"
@@ -42,6 +58,8 @@ jobs:
           rustc --edition=2021 --test rust/catalog.rs -o /tmp/snake-rust
           /tmp/snake-rust
           bash build_ipa.sh
+          test -s build/Snake-unsigned.ipa
+          unzip -tq build/Snake-unsigned.ipa
           cp build/Snake-unsigned.ipa build/Ran-San-Moi-V22-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
@@ -64,7 +82,16 @@ jobs:
         shell: bash
         run: |
           src="Ran_San_Moi_MultiPlatform_v22.zip"
-          if [ ! -f "$src" ]; then src="Ran_San_Moi_MultiPlatform_v22(1).zip"; fi
+          if [ ! -f "$src" ]; then
+            shopt -s nullglob
+            matches=(Ran_San_Moi_MultiPlatform_v22\(*\).zip)
+            if [ "${#matches[@]}" -eq 1 ]; then
+              src="${matches[0]}"
+            elif [ "${#matches[@]}" -gt 1 ]; then
+              echo "::error::Co nhieu ZIP V22. Giu mot file hoac doi ten ban can build thanh Ran_San_Moi_MultiPlatform_v22.zip"
+              exit 1
+            fi
+          fi
           if [ -f "$src" ]; then
             unzip -tq "$src"
             unzip -q "$src" -d SnakeSource
@@ -91,7 +118,16 @@ jobs:
         shell: bash
         run: |
           src="Ran_San_Moi_MultiPlatform_v22.zip"
-          if [ ! -f "$src" ]; then src="Ran_San_Moi_MultiPlatform_v22(1).zip"; fi
+          if [ ! -f "$src" ]; then
+            shopt -s nullglob
+            matches=(Ran_San_Moi_MultiPlatform_v22\(*\).zip)
+            if [ "${#matches[@]}" -eq 1 ]; then
+              src="${matches[0]}"
+            elif [ "${#matches[@]}" -gt 1 ]; then
+              echo "::error::Co nhieu ZIP V22. Giu mot file hoac doi ten ban can build thanh Ran_San_Moi_MultiPlatform_v22.zip"
+              exit 1
+            fi
+          fi
           if [ -f "$src" ]; then
             unzip -tq "$src"
             unzip -q "$src" -d SnakeSource
