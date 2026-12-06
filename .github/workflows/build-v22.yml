@@ -1,0 +1,81 @@
+name: V22 - Build iOS Android Windows
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Chon he dieu hanh
+        type: choice
+        required: true
+        default: android
+        options: [android, ios, windows, all]
+permissions:
+  contents: read
+jobs:
+  ios:
+    if: ${{ inputs.platform == 'ios' || inputs.platform == 'all' }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - run: unzip -q Ran_San_Moi_MultiPlatform_v22.zip -d SnakeSource
+      - working-directory: SnakeSource
+        run: |
+          for version in engine v17 v18 v19 v20 v21; do
+            cc -std=c11 -O2 "test_${version}.c" -lm -lz -o "/tmp/snake-${version}"
+            "/tmp/snake-${version}"
+          done
+          rustc --edition=2021 --test rust/catalog.rs -o /tmp/snake-rust
+          /tmp/snake-rust
+          bash build_ipa.sh
+          cp build/Snake-unsigned.ipa build/Ran-San-Moi-V22-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ran-San-Moi-V22-iOS-IPA
+          path: SnakeSource/build/Ran-San-Moi-V22-unsigned.ipa
+          if-no-files-found: error
+  android:
+    if: ${{ inputs.platform == 'android' || inputs.platform == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: unzip -q Ran_San_Moi_MultiPlatform_v22.zip -d SnakeSource
+      - working-directory: SnakeSource/android
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk Ran-San-Moi-V22.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ran-San-Moi-V22-Android-APK
+          path: SnakeSource/android/Ran-San-Moi-V22.apk
+          if-no-files-found: error
+  windows:
+    if: ${{ inputs.platform == 'windows' || inputs.platform == 'all' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q Ran_San_Moi_MultiPlatform_v22.zip -d SnakeSource
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64
+          cd SnakeSource/pc
+          x86_64-w64-mingw32-windres SnakePC.rc -O coff -o SnakePC.res
+          x86_64-w64-mingw32-gcc -municode -mwindows -O2 SnakePC.c SnakePC.res -o RanSanMoiV22.exe
+          mkdir -p package/'Auto Save' package/Save package/Data
+          cp RanSanMoiV22.exe package/
+          cp ../README_V22.md package/
+          cd package
+          zip -r ../../../Ran-San-Moi-V22-Windows.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ran-San-Moi-V22-Windows-PC
+          path: Ran-San-Moi-V22-Windows.zip
+          if-no-files-found: error
