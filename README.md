@@ -1,16 +1,11 @@
-# 🐍 Rắn Săn Mồi V22
+# Rắn Săn Mồi V22
 
-## Build và tải game
+[Build và tải game](https://github.com/mamaconma/RansanMoi/actions/workflows/build-v22.yml)
 
-1. Đảm bảo file `Ran_San_Moi_MultiPlatform_v22.zip` đã được tải lên thư mục gốc repository, giữ nguyên tên và không giải nén.
-2. Mở [GitHub Actions](https://github.com/mamaconma/RansanMoi/actions/workflows/build-v22.yml).
-3. Chọn **Run workflow** trên nhánh `main`, chọn `ios`, `android`, `windows` hoặc `all`.
-4. Khi build thành công, mở lần chạy và tải kết quả tại **Artifacts**.
+Chọn Run workflow trên nhánh main, rồi chọn Android, Windows hoặc iOS. Khi thành công tải tại Artifacts.
 
-| Nền tảng | File |
-|---|---|
-| iOS | Ran-San-Moi-V22-unsigned.ipa (cần ký hợp lệ trước khi cài) |
-| Android | Ran-San-Moi-V22.apk (debug) |
-| Windows | Ran-San-Moi-V22-Windows.zip (giải nén, chạy EXE) |
+- Android: APK debug, mã nguồn native trong android/.
+- Windows: EXE trong ZIP, mã nguồn native trong pc/.
+- iOS: cần archive V22 đầy đủ tại thư mục gốc: Ran_San_Moi_MultiPlatform_v22.zip (hoặc tên có hậu tố (1)). IPA chưa ký.
 
-Workflow V22 chạy thủ công để không tự tiêu tốn tài nguyên. Bản V20 và workflow cũ được giữ nguyên.
+Android và Windows là bản đồng hành, chưa có đầy đủ tính năng iOS. Khi chưa có archive, dùng icon thay thế. V20 và workflow cũ giữ nguyên. Không dùng chung save nhị phân giữa các nền tảng.

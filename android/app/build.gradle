@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.snakearcade.game'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.snakearcade.game'
+        minSdk 26
+        targetSdk 35
+        versionCode 220
+        versionName '22.0'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}

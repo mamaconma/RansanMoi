@@ -60,20 +60,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Tim va giai nen ma nguon V22
+      - name: Chuan bi ma nguon
         shell: bash
         run: |
           src="Ran_San_Moi_MultiPlatform_v22.zip"
-          if [ ! -f "$src" ]; then
-            src="Ran_San_Moi_MultiPlatform_v22(1).zip"
+          if [ ! -f "$src" ]; then src="Ran_San_Moi_MultiPlatform_v22(1).zip"; fi
+          if [ -f "$src" ]; then
+            unzip -tq "$src"
+            unzip -q "$src" -d SnakeSource
+          else
+            mkdir -p SnakeSource
+            cp -r android pc SnakeSource/
+            cp README.md SnakeSource/README_V22.md
           fi
-          if [ ! -f "$src" ]; then
-            echo "::error::Thieu ma nguon V22. Upload Ran_San_Moi_MultiPlatform_v22.zip vao thu muc goc nhanh main, sau do Run workflow moi."
-            ls -lh
-            exit 1
-          fi
-          unzip -tq "$src"
-          unzip -q "$src" -d SnakeSource
       - working-directory: SnakeSource/android
         run: |
           gradle --no-daemon :app:assembleDebug
@@ -88,26 +87,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tim va giai nen ma nguon V22
+      - name: Chuan bi ma nguon
         shell: bash
         run: |
           src="Ran_San_Moi_MultiPlatform_v22.zip"
-          if [ ! -f "$src" ]; then
-            src="Ran_San_Moi_MultiPlatform_v22(1).zip"
+          if [ ! -f "$src" ]; then src="Ran_San_Moi_MultiPlatform_v22(1).zip"; fi
+          if [ -f "$src" ]; then
+            unzip -tq "$src"
+            unzip -q "$src" -d SnakeSource
+          else
+            mkdir -p SnakeSource
+            cp -r android pc SnakeSource/
+            cp README.md SnakeSource/README_V22.md
           fi
-          if [ ! -f "$src" ]; then
-            echo "::error::Thieu ma nguon V22. Upload Ran_San_Moi_MultiPlatform_v22.zip vao thu muc goc nhanh main, sau do Run workflow moi."
-            ls -lh
-            exit 1
-          fi
-          unzip -tq "$src"
-          unzip -q "$src" -d SnakeSource
       - run: |
           sudo apt-get update
           sudo apt-get install -y mingw-w64
           cd SnakeSource/pc
-          x86_64-w64-mingw32-windres SnakePC.rc -O coff -o SnakePC.res
-          x86_64-w64-mingw32-gcc -municode -mwindows -O2 SnakePC.c SnakePC.res -o RanSanMoiV22.exe
+          if [ -f SnakePC.rc ] && [ -f SnakePC.ico ]; then
+            x86_64-w64-mingw32-windres SnakePC.rc -O coff -o SnakePC.res
+            x86_64-w64-mingw32-gcc -municode -mwindows -O2 SnakePC.c SnakePC.res -o RanSanMoiV22.exe -lgdi32 -luser32
+          else
+            x86_64-w64-mingw32-gcc -municode -mwindows -O2 SnakePC.c -o RanSanMoiV22.exe -lgdi32 -luser32
+          fi
           mkdir -p package/'Auto Save' package/Save package/Data
           cp RanSanMoiV22.exe package/
           cp ../README_V22.md package/
