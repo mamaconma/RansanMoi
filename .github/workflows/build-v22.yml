@@ -6,6 +6,8 @@ on:
       - 'Ran_San_Moi_MultiPlatform_v22*.zip'
       - '.github/workflows/build-v22.yml'
       - 'scripts/fix-ios-v22.py'
+      - 'scripts/fix-endless-v22.py'
+      - 'scripts/test_endless_v22.c'
   workflow_dispatch:
     inputs:
       platform:
@@ -52,6 +54,15 @@ jobs:
       - name: Fix iOS bookmark API compatibility
         working-directory: SnakeSource
         run: python3 ../scripts/fix-ios-v22.py
+      - name: Enable endless survival and verify AI respawn
+        working-directory: SnakeSource
+        run: |
+          python3 ../scripts/fix-endless-v22.py
+          cp ../scripts/test_endless_v22.c .
+          cc -std=c11 -O2 test_endless_v22.c -lm -lz -o /tmp/snake-endless
+          /tmp/snake-endless
+          cc -std=c11 -O2 test_v14.c -lm -lz -o /tmp/snake-v14
+          /tmp/snake-v14
       - name: Kiem thu va tao IPA chua ky
         working-directory: SnakeSource
         run: |
